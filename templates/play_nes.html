@@ -109,10 +109,11 @@ body::after{
   }
   typeBoot(messages[0]);
 
-  /* подставляем gameUrl уже закодированным (server.cpp вставляет имя как есть) */
+  /* server.cpp вставляет {nes_name} как есть — берём из заголовка и нормализуем путь */
   const frame0 = document.getElementById('emuFrame');
-  let romName = document.getElementById('gameTitle').textContent.trim();
-  if (!romName || romName.indexOf('{nes_' + '_name}') !== -1) romName = new URLSearchParams(location.search).get('file') || '';
+  let raw = document.getElementById('gameTitle').textContent.trim();
+  if (!raw || raw.indexOf('{nes_' + 'name}') !== -1) raw = new URLSearchParams(location.search).get('file') || '';
+  let romName = /(^\/)|(\.nes$)/i.test(raw) ? raw : ('games/nes/' + raw + '.nes');
   frame0.src = '/resources/WebNES/index.html?gameUrl=' + encodeURIComponent(romName);
 
   /* убираем оверлей когда iframe загрузился */
