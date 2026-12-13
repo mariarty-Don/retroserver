@@ -110,21 +110,17 @@ footer a{color:var(--dim);text-decoration:none;transition:color .15s;letter-spac
   </div>
   <section class="hero" data-code="WIN">
     <h2><span class="hero-icon">🪟</span> WINDOWS</h2>
-    <p>Небольшая машина времени в эпоху классических Windows-игр, заставок и приложений. Всё в едином каталоге RETRO SERVER.</p>
+    <p>Золотая эра домашних ПК: оконные игры 90-х и начала нулевых. Запуск через тот же движок js-dos прямо в браузере.</p>
   </section>
   <div class="section-head">
     <h3>КАТАЛОГ WINDOWS</h3>
-    <span>Windows · классика 90-х и нулевых</span>
+    <span>Windows 3.x / 9x · js-dos</span>
   </div>
   <section class="panel">
-    <div class="empty">
-      <div class="symbol">🪟</div>
-      <h4>КАТАЛОГ WINDOWS ЖДЁТ ИГРЫ</h4>
-      <p>Сюда можно вывести Minesweeper, SkiFree и другие проекты. В исходном index.html указаны примеры, но источники самих игр не заданы.</p>
-    </div>
+    <div class="grid" id="grid">{cards_html}</div>
   </section>
   <section class="info-grid">
-    <article class="info-card"><span class="num">01 · GAMES</span><h4>КЛАССИЧЕСКИЕ ИГРЫ</h4><p>Место для карточек игр Windows с кратким описанием и кнопкой запуска.</p></article><article class="info-card"><span class="num">02 · WEB</span><h4>ЗАПУСК В БРАУЗЕРЕ</h4><p>Для каждой игры можно подключить её веб-версию или совместимый эмулятор — в зависимости от формата исходных файлов.</p></article><article class="info-card"><span class="num">03 · COLLECTION</span><h4>ИЗБРАННОЕ</h4><p>В дальнейшем сюда можно добавить фильтры по жанрам, годам и типу запуска.</p></article>
+    <article class="info-card"><span class="num">01 · ROM</span><h4>СВОИ ФАЙЛЫ</h4><p>Для каталога можно подключить загрузку ROM и вывод загруженных игр. Сам механизм загрузки из index.html не передан, поэтому здесь он пока не имитируется.</p></article><article class="info-card"><span class="num">02 · ЭМУЛЯТОР</span><h4>ЗАПУСК В БРАУЗЕРЕ</h4><p>Место для JS-эмулятора NES. Для реального запуска потребуется подключить используемую библиотеку и передавать ей выбранный ROM.</p></article><article class="info-card"><span class="num">03 · УПРАВЛЕНИЕ</span><h4>КЛАВИШИ И ГЕЙМПАД</h4><p>Блок подсказок по управлению можно разместить рядом с окном эмулятора после подключения игрового движка.</p></article>
   </section>
 </main>
 <footer>
@@ -147,6 +143,32 @@ footer a{color:var(--dim);text-decoration:none;transition:color .15s;letter-spac
     tick();
   }
   type(messages[0]);
+
+  /* ——— сетка: пустое состояние + клик по карточке ——— */
+  const grid = document.getElementById('grid');
+  function refresh(){
+    const cards = Array.from(grid.querySelectorAll('.game-card'));
+    let empty = grid.querySelector('.empty');
+    if (cards.length === 0){
+      if (!empty){
+        empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.innerHTML = '<div class="symbol">🖥️</div><h4>КАТАЛОГ ПУСТ</h4><p>Загрузи архивы .jsdos в папку games/windows — они появятся здесь автоматически.</p>';
+        grid.appendChild(empty);
+      }
+    } else if (empty){ empty.remove(); }
+  }
+  grid.addEventListener('click', e => {
+    const card = e.target.closest('.game-card');
+    if (!card || e.target.closest('.play-btn')) return;
+    const btn = card.querySelector('.play-btn');
+    const onclick = btn && btn.getAttribute('onclick');
+    if (onclick){
+      const m = onclick.match(/location\.href=['"]([^'"]+)/);
+      if (m) window.location.href = m[1];
+    }
+  });
+  refresh();
 })();
 </script>
 </body>

@@ -92,6 +92,25 @@ footer a{color:var(--dim);text-decoration:none;transition:color .15s;letter-spac
 @media(max-width:560px){header{padding-top:32px}.sysbar{font-size:16px;white-space:normal}.hero h2{font-size:14px}.hero p{font-size:20px}.section-head h3{font-size:10px}}
 
 :root{--accent:var(--nes);}
+
+/* ============ UPLOAD ============ */
+.upload{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.upload-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.upload-form input[type="file"]{display:none}
+.upload-form label{
+  font-family:'VT323',monospace;font-size:19px;letter-spacing:1px;cursor:pointer;
+  padding:8px 18px;background:rgba(0,0,0,.4);color:var(--accent);
+  border:1px dashed var(--accent);border-radius:4px;transition:background .15s,color .15s
+}
+.upload-form label:hover{background:var(--accent);color:#000}
+.upload-btn{
+  font-family:'VT323',monospace;font-size:19px;letter-spacing:1px;cursor:pointer;
+  padding:8px 22px;background:rgba(0,0,0,.4);color:var(--accent);
+  border:1px solid var(--accent);border-radius:4px;transition:background .15s,color .15s,box-shadow .15s
+}
+.upload-btn:hover:not(:disabled){background:var(--accent);color:#000;box-shadow:0 0 18px -4px var(--accent)}
+.upload-btn:disabled{opacity:.45;cursor:wait}
+.upload-status{font-size:19px;color:var(--dim);letter-spacing:1px}
 </style>
 </head>
 <body>
@@ -114,15 +133,25 @@ footer a{color:var(--dim);text-decoration:none;transition:color .15s;letter-spac
   </section>
   <div class="section-head">
     <h3>КАТАЛОГ NES</h3>
-    <span>8-битная классика Nintendo</span>
+    <span>8-битная классика Nintendo · WebNES</span>
   </div>
   <section class="panel">
-    <div class="empty">
-      <div class="symbol">🕹️</div>
-      <h4>КАТАЛОГ ПОКА НЕ ЗАПОЛНЕН</h4>
-      <p>Когда каталог NES будет подключён, игры появятся здесь. Структура страницы уже готова к карточкам и запуску эмулятора.</p>
-    </div>
+    <div class="grid" id="grid">{cards_html}</div>
   </section>
+  </section>
+  <div class="section-head">
+    <h3>ДОБАВИТЬ В КАТАЛОГ</h3>
+    <span>NES ROM (.nes) · до 50 МБ</span>
+  </div>
+  <section class="panel">
+    <div class="upload">
+      <form class="upload-form" id="uploadForm" method="POST" action="/upload_.nes" enctype="multipart/form-data">
+        <input type="file" name="file" id="upFile" accept=".nes">
+        <label for="upFile">📂 ВЫБРАТЬ ФАЙЛ</label>
+        <button type="submit" class="upload-btn">▲ ЗАГРУЗИТЬ</button>
+      </form>
+      <span class="upload-status" id="upStatus"></span>
+    </div>
   <section class="info-grid">
     <article class="info-card"><span class="num">01 · ROM</span><h4>СВОИ ФАЙЛЫ</h4><p>Для каталога можно подключить загрузку ROM и вывод загруженных игр. Сам механизм загрузки из index.html не передан, поэтому здесь он пока не имитируется.</p></article><article class="info-card"><span class="num">02 · ЭМУЛЯТОР</span><h4>ЗАПУСК В БРАУЗЕРЕ</h4><p>Место для JS-эмулятора NES. Для реального запуска потребуется подключить используемую библиотеку и передавать ей выбранный ROM.</p></article><article class="info-card"><span class="num">03 · УПРАВЛЕНИЕ</span><h4>КЛАВИШИ И ГЕЙМПАД</h4><p>Блок подсказок по управлению можно разместить рядом с окном эмулятора после подключения игрового движка.</p></article>
   </section>
@@ -147,6 +176,48 @@ footer a{color:var(--dim);text-decoration:none;transition:color .15s;letter-spac
     tick();
   }
   type(messages[0]);
+
+  /* ——— сетка: пустое состояние + клик по карточке ——— */
+  const grid = document.getElementById('grid');
+  function refresh(){
+    const cards = Array.from(grid.querySelectorAll('.game-card'));
+    let empty = grid.querySelector('.empty');
+    if (cards.length === 0){
+      if (!empty){
+        empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.innerHTML = '<div class="symbol">🕹️</div><h4>КАТАЛОГ ПУСТ</h4><p>Загрузи ROM-файлы в папку games/nes — они появятся здесь автоматически.</p>';
+        grid.appendChild(empty);
+      }
+    } else if (empty){ empty.remove(); }
+  }
+  grid.addEventListener('click', e => {
+    const card = e.target.closest('.game-card');
+    if (!card || e.target.closest('.play-btn')) return;
+    const btn = card.querySelector('.play-btn');
+    const onclick = btn && btn.getAttribute('onclick');
+    if (onclick){
+      const m = onclick.match(/location\.href=['"]([^'"]+)/);
+      if (m) window.location.href = m[1];
+    }
+  });
+  refresh();
+  /* ——— загрузка файлов ——— */
+  const upForm = document.getElementById('uploadForm');
+  if (upForm){
+    const fileInput = upForm.querySelector('input[type=file]');
+    const statusEl  = document.getElementById('upStatus');
+    const btnEl     = upForm.querySelector('.upload-btn');
+    fileInput.addEventListener('change', () => {
+      statusEl.textContent = fileInput.files.length ? 'файл выбран: ' + fileInput.files[0].name : '';
+    });
+    upForm.addEventListener('submit', e => {
+      if (!fileInput.files.length){ e.preventDefault(); statusEl.textContent = 'сначала выбери файл!'; return; }
+      btnEl.disabled = true;
+      statusEl.textContent = 'загружаю ' + fileInput.files[0].name + ' ...';
+    });
+  }
+
 })();
 </script>
 </body>
